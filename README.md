@@ -4,6 +4,14 @@ A real-time pool safety system built with **Ultralytics YOLOv8** that detects sw
 distress (drowning vs. normal swimming) from camera footage, tracks each person across video
 frames, and can trigger alerts for lifeguards or automated monitoring systems.
 
+## Team
+
+- Shatha Hamad Bin Mana
+- Nourah Bader Aldaham
+- Norah Almuqbil
+- Ghalia Ahmad Alabudi
+- Fadwa Nasser Aldukhi
+
 ## Problem it solves
 
 Drowning can happen silently and quickly, and human lifeguards cannot watch every part of a
