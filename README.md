@@ -1,156 +1,202 @@
-🛟 Drowning Detection — Computer Vision Safety System
+# 🛟 Drowning Detection — Computer Vision Safety System
 
-An end-to-end computer vision project built with Ultralytics YOLOv8 for swimming-pool safety analysis. The system fine-tunes a YOLO model to detect and classify swimmers as drowning or swimming, performs pose estimation as an additional vision task, applies object tracking to real pool video through an OpenCV pipeline, evaluates the trained model with real validation metrics, and exports the final model to ONNX.
+An end-to-end computer vision project built with **Ultralytics YOLOv8** for swimming-pool safety analysis.
 
-Educational prototype: This project is not a certified life-safety system and must not replace trained lifeguards or approved pool-safety procedures.
+The system fine-tunes a YOLO model to detect and classify swimmers as `drowning` or `swimming`, performs **pose estimation** as an additional computer-vision task, applies **object tracking** to real pool video using OpenCV, evaluates the trained model with real validation metrics, performs confidence and IoU threshold analysis, and exports the final model to **ONNX**.
 
-📌 Project Description
+> **Educational Prototype:** This project is not a certified life-safety system and should not replace trained lifeguards or approved pool-safety procedures.
 
-Drowning can happen quickly and may be difficult to identify from a single visual cue. This project explores how computer vision can assist pool monitoring by combining:
+---
 
-custom YOLO object detection,
+## 👥 Team
 
-swimmer-state classification through detection classes,
+* Shatha Hamad Bin Mana
+* Nourah Bader Aldaham
+* Norah Almuqbil
+* Ghalia Ahmad Alabudi
+* Fadwa Nasser Aldukhi
+* Leen bader Alzmami
 
-pose estimation,
+---
 
-persistent object tracking,
+# 📌 Project Overview
 
-real-world video analytics,
+Drowning can happen quickly and may not always involve obvious movement.
 
-model validation and failure analysis,
+This project explores how computer vision can assist swimming-pool monitoring by combining:
 
-confidence and IoU threshold selection,
+* Custom YOLO object detection
+* Swimming vs. drowning classification
+* Pose estimation
+* Object tracking
+* Real-world video analytics
+* Model validation
+* False-positive and false-negative analysis
+* Confidence and IoU threshold selection
+* Custom model training
+* ONNX model export
 
-custom fine-tuning,
+The project demonstrates a complete Ultralytics computer-vision workflow from **dataset preparation to deployment-oriented export**.
 
-and ONNX export.
+---
 
-The capstone demonstrates a complete Ultralytics workflow from dataset preparation and training to evaluation, inference, real video processing, and deployment-oriented export.
+# 🎯 Problem Statement
 
-🎯 Computer Vision Tasks & Models
+Human lifeguards are essential for pool safety, but continuously monitoring every swimmer can be challenging.
 
-Task
+This project investigates whether computer vision can provide an additional monitoring layer by:
 
-Model / API
+1. Detecting swimmers.
+2. Classifying their state as `swimming` or `drowning`.
+3. Tracking detected swimmers across video frames.
+4. Analyzing real swimming-pool footage.
+5. Evaluating the model's strengths and failure cases.
+6. Exporting the trained model for future deployment.
 
-Purpose
+---
 
-Object Detection
+# 🧠 Computer Vision Tasks
 
-Fine-tuned YOLOv8n
+| Task             | Model / API        | Purpose                                    |
+| ---------------- | ------------------ | ------------------------------------------ |
+| Object Detection | Fine-tuned YOLOv8n | Detect and classify swimmers               |
+| Pose Estimation  | `yolov8n-pose.pt`  | Additional vision task beyond detection    |
+| Object Tracking  | `model.track()`    | Track swimmers across video frames         |
+| Video Analytics  | OpenCV             | Capture, process, annotate, and save video |
+| Model Validation | `model.val()`      | Evaluate model performance                 |
+| Custom Training  | `model.train()`    | Fine-tune YOLO on custom data              |
+| Model Export     | `model.export()`   | Export the trained model to ONNX           |
 
-Detect and classify swimmers as drowning or swimming
+---
 
-Pose Estimation
+# 🏗️ System Architecture
 
-yolov8n-pose.pt
+The system is divided into **five main stages**:
 
-Additional computer-vision task beyond plain detection
+```text
+                 ┌───────────────────────────────┐
+                 │      Roboflow Dataset         │
+                 │ drowning / swimming images    │
+                 └───────────────┬───────────────┘
+                                 │
+                                 ▼
+                 ┌───────────────────────────────┐
+                 │     Dataset Preparation        │
+                 │  Train / Validation / Test     │
+                 └───────────────┬───────────────┘
+                                 │
+                                 ▼
+                 ┌───────────────────────────────┐
+                 │       Custom Training          │
+                 │       YOLOv8n + model.train()  │
+                 └───────────────┬───────────────┘
+                                 │
+                                 ▼
+                           ┌───────────┐
+                           │  best.pt  │
+                           └─────┬─────┘
+                                 │
+          ┌──────────────────────┼───────────────────────┐
+          │                      │                       │
+          ▼                      ▼                       ▼
+┌───────────────────┐   ┌────────────────────┐   ┌────────────────────┐
+│ Detection          │   │ Model Evaluation   │   │ Video Analytics    │
+│ model.predict()    │   │ model.val()        │   │ OpenCV             │
+│                   │   │                    │   │ model.track()      │
+└─────────┬─────────┘   │ Precision          │   └─────────┬──────────┘
+          │             │ Recall             │             │
+          │             │ mAP50              │             ▼
+          │             │ mAP50-95           │   ┌────────────────────┐
+          │             │ Threshold Analysis │   │ tracked_output.mp4 │
+          │             └────────────────────┘   └────────────────────┘
+          │
+          ▼
+┌───────────────────────┐
+│ Pose Estimation       │
+│ yolov8n-pose.pt       │
+└───────────────────────┘
 
-Object Tracking
+                                 │
+                                 ▼
+                        ┌──────────────────┐
+                        │ Model Export     │
+                        │ ONNX             │
+                        │ best.onnx        │
+                        └──────────────────┘
+```
 
-model.track()
+---
 
-Track detected swimmers across consecutive video frames
+# 🔄 End-to-End Workflow
 
-Video Analytics
+```text
+Dataset
+   ↓
+Fine-Tune YOLOv8n
+   ↓
+best.pt
+   ↓
+┌───────────────────────────────────┐
+│                                   │
+├── Detection Inference             │
+│   model.predict()                 │
+│                                   │
+├── Pose Estimation                 │
+│   yolov8n-pose.pt                 │
+│                                   │
+├── Model Evaluation                │
+│   model.val()                     │
+│                                   │
+├── Threshold Analysis              │
+│   Confidence + IoU                │
+│                                   │
+├── Real Video Tracking             │
+│   OpenCV + model.track()          │
+│                                   │
+└── ONNX Export                     │
+    model.export()                  │
+```
 
-OpenCV
+---
 
-Capture, process, annotate, and write real video
+# 📊 Dataset
 
-Model Validation
+**Dataset:** Drowning Detection Dataset
+**Source:** Roboflow Universe
+**Creator:** liptwo
+**License:** CC BY 4.0
+**Size:** 496 images
+**Classes:** 2
 
-model.val()
+Classes:
 
-Evaluate the trained model using real metrics
+* `drowning`
+* `swimming`
 
-Custom Training
+Format:
 
-model.train()
-
-Fine-tune YOLOv8n on a real external dataset
-
-Model Export
-
-model.export(format="onnx")
-
-Export the trained model to ONNX
-
-🔄 End-to-End Pipeline
-
-Roboflow Dataset
-      ↓
-Train / Validation / Test
-      ↓
-Pretrained YOLOv8n
-      ↓
-Custom Fine-Tuning
-model.train()
-      ↓
-    best.pt
-      │
-      ├── model.predict()
-      │      ↓
-      │   Detection Inference
-      │
-      ├── yolov8n-pose.pt
-      │      ↓
-      │   Pose Estimation
-      │
-      ├── model.val()
-      │      ↓
-      │   Precision / Recall
-      │   mAP50 / mAP50-95
-      │   Threshold Analysis
-      │
-      ├── OpenCV VideoCapture
-      │      ↓
-      │   model.track()
-      │      ↓
-      │   Annotated Frames
-      │      ↓
-      │   OpenCV VideoWriter
-      │      ↓
-      │   tracked_output.mp4
-      │
-      └── model.export(format="onnx")
-             ↓
-          best.onnx
-
-📊 Dataset
-
-Dataset: Drowning Detection Dataset
-Source: Roboflow Universe
-Creator: liptwo
-License: CC BY 4.0
-Size: 496 images
-Classes: drowning, swimming
-Format: YOLOv8
+* YOLOv8
+* Images
+* YOLO `.txt` labels
+* `data.yaml`
 
 Dataset source:
 
 https://universe.roboflow.com/liptwo-z7hes/drowning-detection-qsuzf
 
-The dataset itself is not committed to this repository.
+The dataset itself is not stored inside this GitHub repository.
 
-🏋️ Custom Training
+---
 
-The project fine-tunes a pretrained YOLOv8n model on the real Roboflow drowning dataset rather than re-running the coco8 demonstration dataset.
+# 🏋️ Custom Model Training
 
-The executed training configuration includes:
+The project fine-tunes a pretrained **YOLOv8n** model using the Roboflow drowning dataset.
 
-Epochs: 30
+The project does **not** use the `coco8` demonstration dataset as the final custom-training dataset.
 
-Image size: 640
+Training was executed using:
 
-Batch size: 16
-
-Patience: 8
-
-Example training call:
-
+```python
 model.train(
     data=data_yaml,
     epochs=30,
@@ -159,624 +205,646 @@ model.train(
     patience=8,
     name="drowning_detection"
 )
+```
 
-Training Interpretation
+## Training Configuration
 
-During training:
+| Parameter  |   Value |
+| ---------- | ------: |
+| Base Model | YOLOv8n |
+| Epochs     |      30 |
+| Image Size |     640 |
+| Batch Size |      16 |
+| Patience   |       8 |
 
-localization loss decreased,
+---
 
-classification loss decreased,
+## Training Interpretation
 
-validation performance improved,
+During the executed training run:
 
-and the model achieved strong mAP50 performance on the available validation data.
+* localization loss decreased,
+* classification loss decreased,
+* validation performance improved,
+* and the model achieved strong mAP50 performance.
 
-The dataset is relatively small, so generalization remains an important limitation. Future training improvements should focus on:
+The dataset remains relatively small, which may limit model generalization.
 
-balancing the two classes,
+Possible improvements include:
 
-adding more normal-swimming examples,
+* balancing both classes,
+* increasing normal-swimming examples,
+* adding more drowning/distress examples,
+* increasing camera-angle diversity,
+* improving lighting diversity,
+* and using stronger augmentation.
 
-increasing camera-angle diversity,
+---
 
-increasing lighting and water-reflection diversity,
+# 🔍 Core Vision Inference
 
-and testing stronger augmentation.
+After training, the best model weights were loaded and real inference was performed using:
 
-🔍 Core Vision Inference
-
-After training, the best model weights were loaded and real inference was executed on test images using the Ultralytics Python API:
-
+```python
 model.predict(...)
+```
 
-Annotated outputs were captured and saved, providing execution evidence for the inference stage.
+Predictions were executed on real test images.
 
-🦴 Additional Vision Task — Pose Estimation
+Annotated prediction outputs were saved as execution evidence.
 
-To satisfy the requirement for a task beyond plain object detection, the project uses:
+---
 
+# 🦴 Additional Vision Task — Pose Estimation
+
+The project includes a task beyond plain object detection using:
+
+```text
 yolov8n-pose.pt
+```
 
-for pose estimation.
+The pose model detects human body keypoints.
 
-Pose inference was executed on real test images, producing body keypoints as an additional visual cue.
+Pose estimation was executed on real test images and provides additional information about swimmer posture.
 
-The pose model uses Ultralytics pretrained pose weights and was not fine-tuned on the drowning dataset.
+The pose model uses official pretrained Ultralytics weights and was not custom-trained on the drowning dataset.
 
-🎥 Real-World Video Analytics
+---
 
-The trained model was applied to real swimming-pool video through an OpenCV pipeline:
+# 🎥 Real-World Video Analytics
 
-Input Video
-    ↓
+The model was applied to real swimming-pool video using OpenCV.
+
+One of the videos used shows a **man swimming in a pool**.
+
+The video pipeline is:
+
+```text
+Swimming Video
+      ↓
 cv2.VideoCapture
-    ↓
+      ↓
 Read Frame
-    ↓
-model.track(..., persist=True)
-    ↓
-Draw Predictions / Track Information
-    ↓
+      ↓
+YOLO model.track()
+      ↓
+Persistent Tracking
+      ↓
+Draw Predictions
+      ↓
 cv2.VideoWriter
-    ↓
+      ↓
 tracked_output.mp4
+```
 
-A video containing a man swimming in a pool was used as one of the real-world test scenarios.
+Tracking was implemented using:
 
-The project used more than one swimming-pool video during development. Therefore, frame counts and tracked detections can differ between video runs. The already-executed notebook remains the evidence for its own captured output, while the README preserves the separately recorded run results shown below.
+```python
+best_model.track(
+    frame,
+    persist=True,
+    conf=0.4,
+    verbose=False
+)
+```
 
-📈 Results From an Executed Run
+`persist=True` allows tracking information to continue across consecutive frames.
 
-Metric
+During development, different swimming-pool videos were tested. Therefore, frame counts and tracking results can differ between individual runs.
 
-Value
+The executed notebook remains the evidence for its own captured outputs.
 
-mAP50
+---
 
-0.870
+# 📈 Results From an Executed Run
 
-mAP50-95
+| Metric                    |     Value |
+| ------------------------- | --------: |
+| mAP50                     | **0.870** |
+| mAP50-95                  | **0.531** |
+| Precision                 | **0.858** |
+| Recall                    | **0.791** |
+| Video Frames Processed    |   **526** |
+| Tracked Detections Logged |    **91** |
 
-0.531
+These values are preserved from the recorded project run and are not intended to overwrite any previously captured notebook output.
 
-Precision
+---
 
-0.858
+# 📊 Model Evaluation
 
-Recall
+The trained model was evaluated using:
 
-0.791
-
-Video frames processed (tracking)
-
-526
-
-Tracked detections logged
-
-91
-
-These values are preserved from the original recorded run and are not used to overwrite or alter any captured notebook output.
-
-📊 Model Evaluation
-
-A real validation run was executed using:
-
+```python
 model.val(...)
+```
 
-Validation Metrics
+The validation run produced:
 
-Precision = 0.858
+* **Precision:** 0.858
+* **Recall:** 0.791
+* **mAP50:** 0.870
+* **mAP50-95:** 0.531
 
-Recall = 0.791
+---
 
-mAP50 = 0.870
+## Precision
 
-mAP50-95 = 0.531
+Precision measures how often positive predictions made by the model are correct.
 
-Interpretation
+A higher precision helps reduce unnecessary false alarms.
 
-Precision measures how often positive predictions are correct. Higher precision helps reduce unnecessary false alarms.
+---
 
-Recall measures how many true target instances are successfully detected. Recall is especially important in a pool-safety use case because a false negative could mean missing a potentially dangerous event.
+## Recall
 
-mAP50 measures detection performance at IoU = 0.50.
+Recall measures how many actual target instances the model successfully detects.
 
-mAP50-95 evaluates performance across stricter IoU thresholds from 0.50 to 0.95. The lower mAP50-95 score indicates that precise localization becomes more difficult under stricter overlap requirements.
+For a swimming-pool safety application, Recall is especially important because missing a dangerous event is a **false negative**.
 
-⚠️ Failure Analysis
+---
 
-False Positive
+## mAP50
+
+The model achieved:
+
+**mAP50 = 0.870**
+
+This measures object-detection performance at an IoU threshold of 0.50.
+
+---
+
+## mAP50-95
+
+The model achieved:
+
+**mAP50-95 = 0.531**
+
+This evaluates performance across IoU thresholds from 0.50 to 0.95.
+
+The lower result compared with mAP50 shows that precise bounding-box localization becomes more difficult under stricter overlap requirements.
+
+---
+
+# ⚠️ Failure Analysis
+
+## False Positive
 
 Example:
 
-Actual: swimming
-Prediction: drowning
+```text
+Actual:
+Swimming
 
-Possible impact:
+Prediction:
+Drowning
+```
 
-unnecessary alerts,
+Possible consequences:
 
-lifeguard distraction,
+* unnecessary alarm,
+* lifeguard distraction,
+* alarm fatigue.
 
-reduced trust in the system.
+---
 
-False Negative
+## False Negative
 
 Example:
 
-Actual: drowning
-Prediction: swimming or no detection
+```text
+Actual:
+Drowning
 
-Possible impact:
+Prediction:
+Swimming or no detection
+```
 
-A real dangerous event may be missed.
+Possible consequence:
 
-Because this is a safety-oriented prototype, false negatives are particularly important.
+A real dangerous event may not be detected.
 
-Observed Limitation
+For this project, false negatives are considered especially important.
 
-The executed validation output showed a strong tendency toward the drowning class, while the swimming class was not adequately demonstrated in the reported validation output.
+---
 
-Therefore, the current validation metrics must not be interpreted as proof that the model reliably distinguishes normal swimming from drowning in real deployment.
+# ⚠️ Observed Model Limitation
 
-🎚️ Confidence & IoU Threshold Selection
+The executed validation results showed a noticeable model bias toward the:
 
-To explicitly document threshold selection, multiple combinations of confidence and NMS IoU were evaluated on the validation set.
+```text
+drowning
+```
 
-Tested Values
+class.
 
-Confidence:
+The `swimming` class was not adequately demonstrated in the recorded validation results.
 
-0.25
+Therefore, the reported metrics should **not** be interpreted as proof that the current model reliably distinguishes drowning from normal swimming in real deployment.
 
-0.40
+Potential reasons include:
 
-0.50
+* small dataset,
+* class imbalance,
+* limited normal-swimming examples,
+* different camera angles,
+* water reflections,
+* and lighting differences.
 
-NMS IoU:
+---
 
-0.50
+# 🎚️ Confidence & IoU Threshold Selection
 
-0.60
+A dedicated threshold experiment was executed to evaluate different combinations of:
 
-0.70
+### Confidence Threshold
 
-Threshold Experiment Results
+* 0.25
+* 0.40
+* 0.50
 
-Confidence
+### NMS IoU Threshold
 
-IoU
+* 0.50
+* 0.60
+* 0.70
 
-Precision
+---
 
-Recall
+## Threshold Experiment Results
 
-mAP50
+| Confidence |  IoU |  Precision |     Recall |      mAP50 |   mAP50-95 |
+| ---------: | ---: | ---------: | ---------: | ---------: | ---------: |
+|       0.25 | 0.50 | **0.8391** | **0.8690** | **0.8238** | **0.4951** |
+|       0.25 | 0.60 |     0.8202 |     0.8690 |     0.8192 |     0.4946 |
+|       0.25 | 0.70 |     0.8580 |     0.7914 |     0.8133 |     0.4956 |
+|       0.40 | 0.50 |     0.8931 |     0.7955 |     0.7640 |     0.4558 |
+|       0.40 | 0.60 |     0.8689 |     0.7894 |     0.7612 |     0.4601 |
+|       0.40 | 0.70 |     0.8580 |     0.7914 |     0.7582 |     0.4619 |
+|       0.50 | 0.50 |     0.8919 |     0.7857 |     0.7551 |     0.4499 |
+|       0.50 | 0.60 |     0.8684 |     0.7857 |     0.7525 |     0.4544 |
+|       0.50 | 0.70 |     0.8571 |     0.7857 |     0.7496 |     0.4541 |
 
-mAP50-95
+---
 
-0.25
-
-0.50
-
-0.8391
-
-0.8690
-
-0.8238
-
-0.4951
-
-0.25
-
-0.60
-
-0.8202
-
-0.8690
-
-0.8192
-
-0.4946
-
-0.25
-
-0.70
-
-0.8580
-
-0.7914
-
-0.8133
-
-0.4956
-
-0.40
-
-0.50
-
-0.8931
-
-0.7955
-
-0.7640
-
-0.4558
-
-0.40
-
-0.60
-
-0.8689
-
-0.7894
-
-0.7612
-
-0.4601
-
-0.40
-
-0.70
-
-0.8580
-
-0.7914
-
-0.7582
-
-0.4619
-
-0.50
-
-0.50
-
-0.8919
-
-0.7857
-
-0.7551
-
-0.4499
-
-0.50
-
-0.60
-
-0.8684
-
-0.7857
-
-0.7525
-
-0.4544
-
-0.50
-
-0.70
-
-0.8571
-
-0.7857
-
-0.7496
-
-0.4541
-
-Selected Threshold
+## Selected Configuration
 
 The selected safety-oriented configuration is:
 
-Confidence threshold = 0.25
+```text
+Confidence = 0.25
+NMS IoU    = 0.50
+```
 
-NMS IoU threshold = 0.50
+Results:
 
-Precision = 0.8391
+* **Precision:** 0.8391
+* **Recall:** 0.8690
+* **mAP50:** 0.8238
+* **mAP50-95:** 0.4951
 
+---
+
+## Why These Thresholds Were Selected
+
+For a pool-safety prototype, **Recall was prioritized**.
+
+The combination:
+
+```text
+Confidence = 0.25
+IoU = 0.50
+```
+
+produced the highest Recall:
+
+```text
 Recall = 0.8690
+```
 
-mAP50 = 0.8238
+among the tested configurations.
 
-mAP50-95 = 0.4951
+A lower confidence threshold may increase false-positive alerts, but it can reduce the probability of filtering out potentially important detections.
 
-Why This Configuration Was Selected
+For this safety-oriented use case, missing a possible distress event is considered more critical than generating an additional false alarm.
 
-For this safety-oriented prototype, Recall was prioritized because missing a possible drowning/distress event is considered more critical than generating an additional false-positive alert.
+> The NMS `iou=` value is different from the IoU thresholds used to calculate `mAP50` and `mAP50-95`.
 
-The confidence = 0.25 and IoU = 0.50 combination achieved the highest Recall (0.8690) among the tested configurations while maintaining reasonable precision.
+---
 
-This creates a deliberate trade-off:
+# 🚨 Alert Logic
 
-lower confidence can increase false positives,
+Object tracking creates a foundation for future temporal alert logic.
 
-but it reduces the chance of filtering out potentially important detections.
+A drowning-risk alert should not rely on a single video frame because one classification may be incorrect.
 
-The iou= value used for NMS/post-processing is different from the IoU thresholds used to compute mAP50 and mAP50-95.
+A future system could use:
 
-🚨 Alert Logic
+```text
+Track ID
+   ↓
+Repeated drowning predictions
+   ↓
+Temporal confirmation
+   ↓
+Possible distress alert
+```
 
-Persistent tracking provides a foundation for future temporal alert logic.
+The temporal alert mechanism is documented as **future work** and is not claimed as an already implemented safety feature.
 
-A real drowning-risk alert should not be triggered from only one frame because an isolated prediction may be incorrect.
+---
 
-A future extension could analyze repeated drowning predictions for the same tracked swimmer across a time window before generating an alert.
+# 🚀 Deployment & Export
 
-This temporal alert logic is documented as future work and is not claimed as an already implemented feature.
+The trained YOLO model was exported using:
 
-🚀 Deployment & Export
-
-The trained model was successfully exported to ONNX using:
-
+```python
 model.export(format="onnx")
+```
 
-The exported model:
+The resulting model:
 
+```text
 best.onnx
+```
 
 provides a portable deployment-oriented representation.
 
-Why ONNX?
+---
+
+## Why ONNX?
 
 ONNX was selected because it:
 
-reduces dependency on the original training environment,
+* reduces dependence on the training environment,
+* supports ONNX Runtime,
+* allows integration with lightweight applications,
+* and provides a path toward edge or local inference.
 
-supports ONNX Runtime,
+Possible future deployment targets include:
 
-can be integrated with lightweight applications,
+* Streamlit
+* FastAPI
+* ONNX Runtime
+* Edge devices
 
-and provides a practical path toward future edge/local inference.
+---
 
-Possible future deployment options include Streamlit, FastAPI, and ONNX Runtime.
+# 📂 Repository Structure
 
-📂 Repository Structure
-
-.
+```text
+Drowning-Detection/
+│
 ├── Drowning_Detection_Capstone.ipynb
+│
 ├── README.md
+│
 ├── requirements.txt
+│
 └── .gitignore
+```
 
-Drowning_Detection_Capstone.ipynb
+---
 
-Contains executed evidence for:
-
-dataset preparation,
-
-custom training,
-
-validation,
-
-detection inference,
-
-pose estimation,
-
-video tracking,
-
-threshold analysis,
-
-and ONNX export.
-
-requirements.txt
-
-Contains the Python dependencies required to execute the project.
-
-.gitignore
-
-Prevents secrets, datasets, generated runs, weights, and other unnecessary generated files from being committed.
-
-⚙️ Prerequisites
+# ⚙️ Prerequisites
 
 Recommended environment:
 
-Python 3.10+
+* Python 3.10+
+* Google Colab
+* NVIDIA T4 GPU or similar
+* Ultralytics
+* OpenCV
+* Roboflow
+* ONNX
 
-Google Colab
+A Roboflow account and API key are required for automatic dataset downloading.
 
-GPU runtime such as NVIDIA T4
+---
 
-Ultralytics
+# ▶️ How to Run
 
-OpenCV
+1. Clone or download the repository.
 
-Roboflow
+2. Open:
 
-ONNX
+```text
+Drowning_Detection_Capstone.ipynb
+```
 
-A Roboflow account and API key are required to download the dataset through the notebook.
+in Google Colab.
 
-▶️ How to Run
+3. Select:
 
-Clone or download this repository.
+```text
+Runtime
+→ Change runtime type
+→ T4 GPU
+```
 
-Open Drowning_Detection_Capstone.ipynb in Google Colab.
+4. Add the Roboflow API key to Colab Secrets using:
 
-Select a GPU runtime such as T4 GPU.
-
-Add the Roboflow API key to Colab Secrets using the name:
-
+```text
 ROBOFLOW_API_KEY
+```
 
-Run the notebook cells from top to bottom.
+5. Run the notebook cells from top to bottom.
 
-When prompted, upload a short pool/swimming video.
+6. Upload the requested swimming-pool video when prompted.
 
-Keep the executed outputs in the notebook as evidence of execution.
+---
 
-The complete workflow is:
+# 📦 Expected Outputs
 
-Dataset Download
-      ↓
-Custom Training
-      ↓
-Validation
-      ↓
-Detection Inference
-      ↓
-Pose Estimation
-      ↓
-Real Video Tracking
-      ↓
-Threshold Evaluation
-      ↓
-ONNX Export
+The project produces:
 
-📦 Expected Outputs
+## Training
 
-A complete executed run produces:
+* Training logs
+* Loss curves
+* Trained YOLO weights
 
-Training
+## Evaluation
 
-YOLO training logs
+* Precision
+* Recall
+* mAP50
+* mAP50-95
+* Threshold comparison results
 
-loss curves
+## Detection
 
-trained weights
+* Annotated prediction images
 
-Evaluation
+## Pose Estimation
 
-Precision
+* Body-keypoint images
 
-Recall
+## Video Analytics
 
-mAP50
-
-mAP50-95
-
-threshold-comparison output
-
-Detection
-
-annotated test images
-
-Pose Estimation
-
-annotated images containing body keypoints
-
-Video Analytics
-
+```text
 tracked_output.mp4
+```
 
-Deployment
+## Deployment
 
+```text
 best.onnx
+```
 
-✅ Evidence of Execution
+---
 
-The notebook contains executed cells and captured outputs.
+# ✅ Evidence of Execution
+
+The submitted notebook contains executed cells and captured outputs.
 
 The project includes real calls to:
 
+```text
 model.train()
 model.val()
 model.predict()
 model.track()
 model.export()
+```
 
-and also executes pose estimation using task-specific YOLO pose weights.
+and also performs pose estimation using task-specific Ultralytics weights.
 
-This repository therefore provides evidence of actual execution rather than code that could theoretically run.
+The notebook therefore demonstrates real execution rather than only theoretical code.
 
-📝 Git & Version-Control Practices
+---
 
-The repository should be maintained using meaningful incremental commits rather than one final bulk upload.
+# 📝 Git & Version Control
 
-Examples:
+The repository is maintained incrementally using meaningful commit messages.
 
+Example commits:
+
+```text
 Initial project structure
-Add Roboflow dataset integration
+Add Roboflow dataset setup
 Add custom YOLO training
-Add validation and metric interpretation
+Add validation and evaluation
 Add detection and pose inference
-Add OpenCV video tracking
+Add OpenCV swimmer tracking
 Add threshold selection experiment
 Add ONNX export
-Improve README documentation
+Update project documentation
+```
 
-The .gitignore should exclude:
+---
 
+# 🔐 `.gitignore`
+
+Sensitive and generated files should not be committed.
+
+Recommended exclusions include:
+
+```gitignore
 .env
 *.key
+
 datasets/
 runs/
+
 *.pt
 *.onnx
+
 __pycache__/
+*.pyc
+
 .ipynb_checkpoints/
+```
 
-API keys and secrets must never be committed.
+API keys must never be uploaded to GitHub.
 
-⚠️ Limitations
+---
 
-Current limitations include:
+# ⚠️ Limitations
 
-The dataset contains only 496 images.
+The current project has several limitations:
 
-The two classes may not be adequately balanced.
+1. Dataset size is relatively small.
+2. Classes may not be adequately balanced.
+3. The model tends to over-predict `drowning`.
+4. Validation does not prove reliable two-class generalization.
+5. Performance depends on lighting and camera angle.
+6. Water reflections may affect detections.
+7. Swimmer scale and movement affect performance.
+8. Tracking results can vary between input videos.
+9. Temporal drowning confirmation is not yet implemented.
+10. The project is not a certified safety system.
 
-The model shows a tendency to over-predict drowning.
+---
 
-Validation does not adequately demonstrate reliable two-class generalization.
-
-Performance depends on camera angle, lighting, water reflections, swimmer scale, and movement.
-
-Tracking performance can vary between different input videos.
-
-Temporal drowning-alert confirmation is not yet implemented.
-
-The model has not been validated as a certified pool-safety product.
-
-🔮 Future Work
+# 🔮 Future Work
 
 Future improvements include:
 
-increasing dataset size,
+* increasing dataset size,
+* balancing `swimming` and `drowning`,
+* collecting more normal-swimming examples,
+* adding simulated distress examples,
+* testing more pool-camera angles,
+* improving augmentation,
+* improving real-world tracking,
+* implementing temporal smoothing,
+* adding persistent drowning-risk alerts,
+* comparing additional YOLO models,
+* deploying with Streamlit or FastAPI,
+* testing ONNX inference,
+* and evaluating multiple independent pool videos.
 
-rebalancing drowning and swimming,
+---
 
-adding more normal-swimming examples,
+# 🎓 Training Program Attribution
 
-adding more simulated distress examples,
+This project was completed under the:
 
-testing additional pool-camera angles,
+**Computer Vision for Developers with Ultralytics**
 
-improving augmentation,
-
-implementing temporal smoothing with persistent track IDs,
-
-implementing a confirmed drowning-risk alert,
-
-testing the exported ONNX model,
-
-deploying through Streamlit or FastAPI,
-
-and evaluating the model on multiple independent pool videos.
-
-🎓 Training Program Attribution
-
-This project was completed as the capstone for:
-
-Computer Vision for Developers with Ultralytics
+training program.
 
 Delivered by:
 
-SDAIA Academy via Learning Space
+**SDAIA Academy via Learning Space**
 
-Program format:
+Program duration:
 
-5-day on-site capstone — 30 training hours
+**16 August 2026 – 20 August 2026**
 
-Cohort / Session Dates: 16 August 2026 – 20 August 2026
+Format:
 
-SDAIA Academy on GitHub:
+**5-day on-site program — 30 training hours**
+
+SDAIA Academy GitHub:
 
 https://github.com/SDAIAAcademy
 
-📌 Final Note
+---
 
-This project demonstrates an end-to-end Ultralytics computer-vision workflow covering:
+# 📌 Conclusion
 
-custom training → validation → detection inference → pose estimation → real-world video tracking → threshold selection → model export
+This capstone demonstrates an end-to-end Ultralytics computer-vision workflow:
 
-while documenting both model performance and current limitations.
+```text
+Dataset
+  ↓
+Custom Training
+  ↓
+Model Validation
+  ↓
+Detection
+  ↓
+Pose Estimation
+  ↓
+Real-World Video Tracking
+  ↓
+Confidence & IoU Analysis
+  ↓
+ONNX Export
+```
+
+The project demonstrates both the capabilities and limitations of applying computer vision to swimming-pool safety monitoring.
+
+The current system is intended for **educational and experimental purposes only**.
