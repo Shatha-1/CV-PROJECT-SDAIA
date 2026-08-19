@@ -1,0 +1,27 @@
+# Secrets / API keys
+.env
+*.key
+roboflow_api_key.txt
+
+# Downloaded dataset (large, re-downloadable via the notebook)
+Drowning-Detection-*/
+*.zip
+
+# Ultralytics training/inference outputs
+runs/
+weights/
+*.pt
+*.onnx
+
+# Uploaded/generated videos
+*.mp4
+!README_assets/*.mp4
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
