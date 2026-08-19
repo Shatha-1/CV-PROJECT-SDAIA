@@ -107,6 +107,8 @@ This project was completed as the capstone for **Computer Vision for Developers 
 Ultralytics**, delivered by **SDAIA Academy** via Learning Space (5-day on-site capstone, 30
 training hours).
 
+**Cohort/Session dates:** August 16–20, 2026
+
 SDAIA Academy on GitHub: https://github.com/SDAIAAcademy
 
 ## Notes & limitations
